@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GSI">
+<meta name="theme-color" content="#0a1628">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>GROUPSTAGEINATOR</title>
+<style>
+:root{
+  --bg:#f5f6f8;
+  --surf:#ffffff;
+  --navy:#0a1628;
+  --navy2:#13243f;
+  --red:#C8102E;
+  --gold:#F5A623;
+  --sky:#009FDA;
+  --grn:#1a9e54;
+  --ink:#11161d;
+  --sub:#5a6675;
+  --dim:#9aa6b4;
+  --hair:#e9edf2;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  --shadow-md:0 4px 16px rgba(16,24,40,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input{font-family:inherit;cursor:pointer;border:none;background:none}
+
+.app{display:flex;flex-direction:column;height:100dvh}
+
+/* HEADER */
+header{background:var(--navy);padding:calc(env(safe-area-inset-top) + 12px) 18px 0;flex-shrink:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.wm{font-weight:900;font-size:clamp(19px,4.6vw,30px);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.wm .c0{color:#fff}.wm .c1{color:var(--gold)}.wm .c2{color:var(--sky)}
+.hdr-actions{display:flex;gap:7px;flex-shrink:0}
+.hbtn{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.1);font-size:11px;font-weight:700;letter-spacing:.02em;padding:7px 12px;border-radius:9px;transition:background .15s}
+.hbtn:hover{background:rgba(255,255,255,.18)}
+.hbtn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hbtn svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.tabs{display:flex}
+.tab{flex:1;color:rgba(255,255,255,.4);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:11px 4px 13px;border-bottom:2.5px solid transparent;transition:color .14s,border-color .14s}
+.tab.active{color:#fff;border-bottom-color:var(--gold)}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{display:none;padding:14px 14px 92px;max-width:640px;margin:0 auto}
+.view.active{display:block}
+@media(min-width:680px){.view{max-width:700px}}
+
+/* hypothetical banner */
+.hypo-bar{display:none;align-items:center;gap:8px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.3);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:600;color:#8a5a00}
+.hypo-bar.show{display:flex}
+.hypo-bar svg{width:14px;height:14px;flex-shrink:0;stroke:#b07400;stroke-width:2.2;fill:none}
+.hypo-bar .clr{margin-left:auto;color:var(--navy);font-weight:800;background:rgba(255,255,255,.6);padding:4px 10px;border-radius:7px;font-size:11px;white-space:nowrap}
+
+/* GROUP CARD */
+.gc{background:var(--surf);border-radius:14px;overflow:hidden;margin-bottom:11px;box-shadow:var(--shadow)}
+.gc-hdr{display:flex;align-items:center;gap:9px;padding:11px 13px;color:#fff;position:relative}
+.gc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.9)}
+.gc-letter{font-size:15px;font-weight:900;letter-spacing:.02em}
+.gc-when{font-size:11px;font-weight:600;color:rgba(255,255,255,.7);margin-left:2px}
+.gc-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.gc-tag{font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff}
+.gc-tag.final{background:rgba(255,255,255,.22)}
+.gc-clear{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.22);padding:4px 9px;border-radius:99px}
+.gc-clear svg{width:9px;height:9px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round}
+
+/* team rows */
+.trow{display:grid;grid-template-columns:3px 17px 22px 1fr auto auto;align-items:center;gap:0;min-height:42px;padding-right:12px;border-bottom:1px solid var(--hair);position:relative;cursor:pointer;transition:background .12s}
+.trow:last-of-type{border-bottom:none}
+.trow:hover{background:#fafbfc}
+.trow.dragging{opacity:.3}
+.trow.drag-over{background:#eef7ff}
+.trow.elim{opacity:.5}
+.tbar{align-self:stretch}
+.tbar.q1{background:var(--gold)}.tbar.q2{background:var(--sky)}.tbar.q3{background:var(--dim)}.tbar.q4{background:#e0808a}
+.tpos{font-size:9px;font-weight:900;color:var(--dim);text-align:center}
+.tflag{font-size:15px;text-align:center;line-height:42px}
+.tname{font-size:13px;font-weight:700;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpts{font-size:13px;font-weight:900;color:var(--ink);padding:0 7px;text-align:right}
+.tgd{font-size:10px;font-weight:600;color:var(--dim);min-width:26px;text-align:right}
+.tmeta{font-size:9px;color:var(--dim);font-weight:600;padding-left:6px}
+/* qualification chip after name */
+.qchip{font-size:8px;font-weight:900;letter-spacing:.05em;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.qchip.in{background:rgba(26,158,84,.14);color:var(--grn)}
+.qchip.maybe{background:rgba(245,166,35,.16);color:#9a6200}
+.qchip.out{background:rgba(200,16,46,.1);color:var(--red)}
+/* hypo score note under row */
+.trow.has-note{min-height:42px}
+.tnote{grid-column:3/-1;font-size:10px;font-weight:700;color:#9a6200;background:rgba(245,166,35,.09);padding:3px 8px 4px 0;border-radius:0}
+
+/* MD3 fixtures hint under group */
+.gc-fixtures{padding:8px 13px;background:#fafbfc;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:5px}
+.fxt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--sub)}
+.fxt .vs{color:var(--dim);font-size:10px;font-weight:700}
+.fxt .sc{margin-left:auto;font-weight:900;color:var(--ink)}
+.fxt .sc.pending{color:var(--sky);font-weight:800;font-size:10px;background:rgba(0,159,218,.1);padding:2px 8px;border-radius:99px}
+.fxt .sc.hypo{color:var(--gold)}
+
+/* SCORE POPUP */
+.pop-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(10,22,40,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px}
+.pop-overlay.open{display:flex}
+.pop{background:var(--surf);border-radius:18px;width:100%;max-width:340px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:popin .2s ease}
+@keyframes popin{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.pop-hd{padding:14px 16px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.pop-hd-t{font-size:13px;font-weight:800}
+.pop-hd-s{font-size:10px;color:rgba(255,255,255,.6);margin-top:2px}
+.pop-x{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.pop-body{padding:18px 16px}
+.pop-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.pop-team{text-align:center}
+.pop-team .pf{font-size:30px;line-height:1}
+.pop-team .pn{font-size:12px;font-weight:700;margin-top:5px;color:var(--sub)}
+.pop-scores{display:flex;align-items:center;gap:8px}
+.pop-inp{width:46px;height:52px;text-align:center;font-size:24px;font-weight:900;border:2px solid var(--hair);border-radius:11px;background:var(--surf);color:var(--ink);-moz-appearance:textfield;outline:none}
+.pop-inp::-webkit-outer-spin-button,.pop-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.pop-inp:focus{border-color:var(--navy)}
+.pop-inp.filled{border-color:var(--gold);background:#fffdf6}
+.pop-dash{font-size:18px;font-weight:900;color:var(--dim)}
+.pop-actions{display:flex;gap:8px;margin-top:18px}
+.pop-save{flex:1;background:var(--navy);color:#fff;font-size:13px;font-weight:800;padding:12px;border-radius:11px}
+.pop-clr{background:var(--bg);border:1.5px solid var(--hair);color:var(--sub);font-size:12px;font-weight:700;padding:12px 16px;border-radius:11px}
+.pop-note{font-size:10px;color:var(--dim);text-align:center;margin-top:12px;line-height:1.4}
+
+/* 3RD PLACE */
+.t3card{background:var(--surf);border-radius:14px;padding:14px 15px;margin-top:4px;box-shadow:var(--shadow)}
+.t3hd{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin-bottom:4px}
+.t3sub{font-size:11px;color:var(--dim);margin-bottom:12px}
+.t3r{display:grid;grid-template-columns:20px 20px 1fr 22px 30px;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.t3r:last-child{border-bottom:none}
+.t3rank{font-size:9px;font-weight:900;color:var(--dim);text-align:center}
+.t3flag{font-size:13px;text-align:center}
+.t3name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3grp{font-size:9px;font-weight:900;color:var(--dim);text-align:center}
+.t3pts{font-size:12px;font-weight:900;color:var(--sub);text-align:right}
+.t3cut{height:0;border-top:2px dashed var(--gold);margin:5px 0;position:relative}
+.t3cut span{position:absolute;right:0;top:-8px;background:var(--surf);padding-left:7px;font-size:8px;font-weight:900;color:var(--gold);letter-spacing:.08em}
+
+/* BRACKET */
+.bwrap{overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.bwrap::-webkit-scrollbar{height:4px;width:4px}
+.bwrap::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.bcanvas{display:flex;align-items:stretch;min-width:max-content;padding:6px 2px}
+.bcol{display:flex;flex-direction:column;justify-content:space-around;flex-shrink:0}
+.bcol-lbl{font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center;padding:0 6px;margin-bottom:4px}
+.bpair{display:flex;flex-direction:column;justify-content:center;flex:1}
+.bm{background:var(--surf);border-radius:9px;width:158px;box-shadow:var(--shadow);overflow:hidden;margin:5px 0}
+.bm.final-m{width:172px;box-shadow:0 0 0 2px var(--gold),var(--shadow-md)}
+.bm-hd{font-size:8px;font-weight:700;color:var(--dim);padding:4px 9px;border-bottom:1px solid var(--hair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.bm-team{display:flex;align-items:center;gap:6px;padding:6px 9px;min-height:32px;cursor:pointer;transition:background .12s}
+.bm-team:hover{background:#f5f8fb}
+.bm-team.advanced{background:rgba(245,166,35,.1)}
+.bm-team.winner-locked{background:rgba(26,158,84,.08)}
+.bm-team .bf{font-size:13px;width:18px;text-align:center;flex-shrink:0}
+.bm-team .bn{font-size:12px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-team .bn.tbd{color:var(--dim);font-style:italic;font-weight:500;font-size:11px}
+.bm-team .bprov{font-size:8px;font-weight:900;color:var(--dim);background:var(--bg);padding:1px 5px;border-radius:4px;flex-shrink:0}
+.bm-team .bprov.lock{background:rgba(26,158,84,.14);color:var(--grn)}
+.bm-team .badv{width:15px;height:15px;flex-shrink:0;opacity:0;transition:opacity .12s}
+.bm-team:hover .badv{opacity:.5}
+.bm-team.advanced .badv{opacity:1}
+.bm-team .badv svg{width:15px;height:15px;stroke:var(--gold);stroke-width:3;fill:none;stroke-linecap:round}
+.bm-div{height:1px;background:var(--hair)}
+.bm-pool{display:flex;flex-wrap:wrap;gap:3px;padding:4px 9px 6px}
+.bm-pip{font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;background:var(--bg);color:var(--dim)}
+.bm-pip.hot{background:rgba(245,166,35,.16);color:#9a6200}
+.bconn{display:flex;flex-direction:column;justify-content:space-around;flex-shrink:0;width:22px;align-self:stretch}
+.bconn svg{width:100%;height:100%;overflow:visible}
+.bspace{width:14px;flex-shrink:0}
+
+.bracket-tip{font-size:11px;color:var(--dim);text-align:center;padding:8px;font-weight:600}
+
+/* SCHEDULE */
+.sched-top{display:flex;gap:8px;margin-bottom:11px}
+.sched-srch{flex:1;background:var(--surf);color:var(--ink);padding:10px 14px;border-radius:11px;font-size:13px;outline:none;box-shadow:var(--shadow)}
+.sched-srch::placeholder{color:var(--dim)}
+.sched-x{background:var(--surf);color:var(--dim);width:42px;border-radius:11px;font-size:18px;box-shadow:var(--shadow)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:var(--surf);color:var(--sub);padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;box-shadow:var(--shadow);display:flex;align-items:center;gap:6px}
+.chip.active{background:var(--navy);color:#fff}
+.chip .cdot{width:7px;height:7px;border-radius:50%}
+.dhd{display:flex;align-items:center;margin:18px 2px 8px}
+.dhd h3{font-size:13px;font-weight:900}
+.dhd .today{margin-left:8px;background:var(--red);color:#fff;font-size:8px;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:99px}
+.mc{background:var(--surf);border-radius:13px;margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow)}
+.mc.edited{box-shadow:0 0 0 1.5px var(--gold),var(--shadow)}
+.mc-main{display:grid;grid-template-columns:5px 56px 1fr auto;align-items:stretch;cursor:pointer}
+.mc-stripe{align-self:stretch}
+.mc-time{padding:11px 9px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--hair)}
+.mc-time .lt{font-size:15px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.mc-time .lz{font-size:8px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.mc-time .vt{font-size:8.5px;color:var(--dim);margin-top:6px;padding-top:5px;border-top:1px solid var(--hair);line-height:1.3}
+.mc-fix{padding:10px 9px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.mc-fix .tm{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;line-height:1}
+.mc-fix .tm+.tm{margin-top:6px}
+.mc-fix .tf{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.mc-fix .tmn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-fix .vn{font-size:9px;color:var(--dim);margin-top:7px;line-height:1.4}
+.mc-fix .vn b{color:var(--sub);font-weight:700}
+.mc-r{padding:10px 11px 10px 6px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;min-width:52px}
+.mc-score{font-size:17px;font-weight:900;color:var(--ink);line-height:1}
+.mc-score.edited{color:var(--gold)}
+.mc-score.pending{font-size:11px;font-weight:700;color:var(--sky);background:rgba(0,159,218,.1);padding:4px 9px;border-radius:99px}
+.mc-grp{font-size:8px;font-weight:900;color:#fff;padding:2px 7px;border-radius:5px;letter-spacing:.04em}
+
+/* TOAST */
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:11px 18px;border-radius:12px;z-index:999;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* REFRESH OVERLAY */
+.rov{display:none;position:fixed;inset:0;z-index:90;background:rgba(10,22,40,.85);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.rov.open{display:flex}
+.rov-box{background:var(--surf);border-radius:16px;padding:26px;max-width:320px;width:100%;text-align:center}
+.rov-t{font-size:17px;font-weight:900;margin-bottom:6px}
+.rov-s{font-size:12px;color:var(--sub);line-height:1.5;margin-bottom:18px}
+.rov-tr{height:5px;background:var(--hair);border-radius:3px;overflow:hidden;margin-bottom:11px}
+.rov-f{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0;transition:width .35s}
+.rov-st{font-size:11px;color:var(--dim);font-weight:700}
+.rov-cl{margin-top:16px;background:var(--bg);border:1.5px solid var(--hair);color:var(--sub);font-size:11px;font-weight:800;padding:8px 18px;border-radius:99px}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;padding:7px 14px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-top:1px solid var(--hair);display:flex;z-index:40}
+.bn{flex:1;color:var(--dim);font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px;border-radius:11px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .14s}
+.bn svg{width:21px;height:21px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bn.active{color:var(--navy)}
+@media(min-width:680px){.bnav{max-width:420px;left:50%;transform:translateX(-50%);right:auto;border-radius:16px 16px 0 0;border:1px solid var(--hair);border-bottom:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="hdr">
+    <div class="wm"><span class="c0">GROUPSTAGE</span><span class="c1">IN</span><span class="c0">A</span><span class="c2">TOR</span></div>
+    <div class="hdr-actions">
+      <button class="hbtn" id="resetBtn" title="Clear all hypotheticals">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.5 2.8L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+      <button class="hbtn" id="refreshBtn" title="Pull latest results">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab" data-v="schedule">Schedule</button>
+    <button class="tab active" data-v="groups">Groups</button>
+    <button class="tab" data-v="bracket">Bracket</button>
+  </div>
+</header>
+
+<div class="content">
+  <!-- SCHEDULE -->
+  <div class="view" id="view-schedule">
+    <div class="sched-top">
+      <input class="sched-srch" id="srch" placeholder="Search team, stadium, city…">
+      <button class="sched-x" id="srchX">×</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="slist"></div>
+  </div>
+
+  <!-- GROUPS -->
+  <div class="view active" id="view-groups">
+    <div class="hypo-bar" id="hypoBarG">
+      <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span id="hypoBarGtext">You're viewing a what-if</span>
+      <button class="clr" id="hypoBarGclr">Clear all</button>
+    </div>
+    <div id="gcol"></div>
+    <div class="t3card">
+      <div class="t3hd">3rd-Place Race</div>
+      <div class="t3sub">Top 8 of 12 third-placed teams reach the Round of 32</div>
+      <div id="t3list"></div>
+    </div>
+  </div>
+
+  <!-- BRACKET -->
+  <div class="view" id="view-bracket">
+    <div class="hypo-bar" id="hypoBarB">
+      <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span id="hypoBarBtext">Projected bracket</span>
+      <button class="clr" id="hypoBarBclr">Clear picks</button>
+    </div>
+    <div class="bwrap"><div class="bcanvas" id="bcanvas"></div></div>
+    <div class="bracket-tip" id="bracketTip">Tap a team to advance them →</div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="bn" data-v="schedule">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Schedule
+  </button>
+  <button class="bn active" data-v="groups">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+    Groups
+  </button>
+  <button class="bn" data-v="bracket">
+    <svg viewBox="0 0 24 24"><path d="M4 6h6l4 6"/><path d="M4 18h6l4-6"/><path d="M14 12h6"/></svg>
+    Bracket
+  </button>
+</nav>
+
+<!-- SCORE POPUP -->
+<div class="pop-overlay" id="popOverlay">
+  <div class="pop" id="pop">
+    <div class="pop-hd">
+      <div><div class="pop-hd-t" id="popTitle">Match</div><div class="pop-hd-s" id="popSub"></div></div>
+      <button class="pop-x" id="popX">×</button>
+    </div>
+    <div class="pop-body">
+      <div class="pop-match">
+        <div class="pop-team"><div class="pf" id="popHF">🏴</div><div class="pn" id="popHN">Home</div></div>
+        <div class="pop-scores">
+          <input class="pop-inp" id="popHS" type="number" min="0" max="30" inputmode="numeric" placeholder="0">
+          <span class="pop-dash">–</span>
+          <input class="pop-inp" id="popAS" type="number" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="pop-team"><div class="pf" id="popAF">🏴</div><div class="pn" id="popAN">Away</div></div>
+      </div>
+      <div class="pop-actions">
+        <button class="pop-save" id="popSave">Save what-if</button>
+        <button class="pop-clr" id="popClr">Clear</button>
+      </div>
+      <div class="pop-note" id="popNote"></div>
+    </div>
+  </div>
+</div>
+
+<div class="rov" id="rov">
+  <div class="rov-box">
+    <div class="rov-t">Refreshing</div>
+    <div class="rov-s">Pulling the latest results from the web…</div>
+    <div class="rov-tr"><div class="rov-f" id="rovF"></div></div>
+    <div class="rov-st" id="rovSt">Connecting…</div>
+    <button class="rov-cl" id="rovCl">Cancel</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+/* ════ FLAGS / COLORS / NAMES ════ */
+const FL={Mexico:"🇲🇽","South Africa":"🇿🇦","South Korea":"🇰🇷",Czechia:"🇨🇿",Canada:"🇨🇦","Bosnia and Herzegovina":"🇧🇦","United States":"🇺🇸",Paraguay:"🇵🇾",Australia:"🇦🇺","Türkiye":"🇹🇷",Qatar:"🇶🇦",Switzerland:"🇨🇭",Brazil:"🇧🇷",Morocco:"🇲🇦",Haiti:"🇭🇹",Scotland:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",Germany:"🇩🇪","Curaçao":"🇨🇼",Netherlands:"🇳🇱",Japan:"🇯🇵","Côte d'Ivoire":"🇨🇮",Ecuador:"🇪🇨",Sweden:"🇸🇪",Tunisia:"🇹🇳",Spain:"🇪🇸","Cabo Verde":"🇨🇻",Belgium:"🇧🇪",Egypt:"🇪🇬","Saudi Arabia":"🇸🇦",Uruguay:"🇺🇾",Iran:"🇮🇷","New Zealand":"🇳🇿",Austria:"🇦🇹",Jordan:"🇯🇴",France:"🇫🇷",Senegal:"🇸🇳",Iraq:"🇮🇶",Norway:"🇳🇴",Argentina:"🇦🇷",Algeria:"🇩🇿",Portugal:"🇵🇹","DR Congo":"🇨🇩",England:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",Croatia:"🇭🇷",Ghana:"🇬🇭",Panama:"🇵🇦",Uzbekistan:"🇺🇿",Colombia:"🇨🇴"};
+const SH={Mexico:"Mexico","South Africa":"S. Africa","South Korea":"S. Korea",Czechia:"Czechia",Canada:"Canada","Bosnia and Herzegovina":"Bosnia","United States":"USA",Paraguay:"Paraguay",Australia:"Australia","Türkiye":"Türkiye",Qatar:"Qatar",Switzerland:"Switzerland",Brazil:"Brazil",Morocco:"Morocco",Haiti:"Haiti",Scotland:"Scotland",Germany:"Germany","Curaçao":"Curaçao",Netherlands:"Netherlands",Japan:"Japan","Côte d'Ivoire":"Côte d'Ivoire",Ecuador:"Ecuador",Sweden:"Sweden",Tunisia:"Tunisia",Spain:"Spain","Cabo Verde":"Cabo Verde",Belgium:"Belgium",Egypt:"Egypt","Saudi Arabia":"Saudi Arabia",Uruguay:"Uruguay",Iran:"Iran","New Zealand":"New Zealand",Austria:"Austria",Jordan:"Jordan",France:"France",Senegal:"Senegal",Iraq:"Iraq",Norway:"Norway",Argentina:"Argentina",Algeria:"Algeria",Portugal:"Portugal","DR Congo":"DR Congo",England:"England",Croatia:"Croatia",Ghana:"Ghana",Panama:"Panama",Uzbekistan:"Uzbekistan",Colombia:"Colombia"};
+const fl=t=>FL[t]||"⚪",sh=t=>SH[t]||t||"TBD";
+
+/* group accent colors (WC26 palette, cycled) */
+const GCOL={A:"#C8102E",B:"#1a9e54",C:"#009FDA",D:"#7b3fe4",E:"#C8102E",F:"#1a9e54",G:"#009FDA",H:"#7b3fe4",I:"#C8102E",J:"#1a9e54",K:"#009FDA",L:"#7b3fe4"};
+
+/* ════ VENUES (FIFA tournament name + real name + city + tz) ════ */
+const VEN={
+  "Mexico City":   {tour:"Mexico City Stadium",            real:"Estadio Azteca",          loc:"Mexico City, MX",    tz:"America/Mexico_City"},
+  "Guadalajara":   {tour:"Guadalajara Stadium",            real:"Estadio Akron",           loc:"Zapopan, MX",        tz:"America/Mexico_City"},
+  "Monterrey":     {tour:"Monterrey Stadium",              real:"Estadio BBVA",            loc:"Guadalupe, MX",      tz:"America/Monterrey"},
+  "Toronto":       {tour:"Toronto Stadium",                real:"BMO Field",               loc:"Toronto, ON",        tz:"America/Toronto"},
+  "Vancouver":     {tour:"Vancouver Stadium",              real:"BC Place",                loc:"Vancouver, BC",      tz:"America/Vancouver"},
+  "Foxborough":    {tour:"Boston Stadium",                 real:"Gillette Stadium",        loc:"Foxborough, MA",     tz:"America/New_York"},
+  "East Rutherford":{tour:"New York New Jersey Stadium",   real:"MetLife Stadium",         loc:"East Rutherford, NJ",tz:"America/New_York"},
+  "Philadelphia":  {tour:"Philadelphia Stadium",           real:"Lincoln Financial Field", loc:"Philadelphia, PA",   tz:"America/New_York"},
+  "Atlanta":       {tour:"Atlanta Stadium",                real:"Mercedes-Benz Stadium",   loc:"Atlanta, GA",        tz:"America/New_York"},
+  "Miami Gardens": {tour:"Miami Stadium",                  real:"Hard Rock Stadium",       loc:"Miami Gardens, FL",  tz:"America/New_York"},
+  "Arlington":     {tour:"Dallas Stadium",                 real:"AT&T Stadium",            loc:"Arlington, TX",      tz:"America/Chicago"},
+  "Kansas City":   {tour:"Kansas City Stadium",            real:"Arrowhead Stadium",       loc:"Kansas City, MO",    tz:"America/Chicago"},
+  "Houston":       {tour:"Houston Stadium",                real:"NRG Stadium",             loc:"Houston, TX",        tz:"America/Chicago"},
+  "Los Angeles":   {tour:"Los Angeles Stadium",            real:"SoFi Stadium",            loc:"Inglewood, CA",      tz:"America/Los_Angeles"},
+  "Santa Clara":   {tour:"San Francisco Bay Area Stadium", real:"Levi's Stadium",          loc:"Santa Clara, CA",    tz:"America/Los_Angeles"},
+  "Seattle":       {tour:"Seattle Stadium",                real:"Lumen Field",             loc:"Seattle, WA",        tz:"America/Los_Angeles"},
+};
+
+/* ════ MATCHES — actual results imported through Matchday 3 (Groups A,B,C complete) ════ */
+const M=[
+{id:1,g:"A",home:"Mexico",away:"South Africa",kick:"2026-06-11T19:00:00Z",stad:"Mexico City",score:[2,0]},
+{id:2,g:"A",home:"South Korea",away:"Czechia",kick:"2026-06-12T02:00:00Z",stad:"Guadalajara",score:[2,1]},
+{id:25,g:"A",home:"Czechia",away:"South Africa",kick:"2026-06-18T16:00:00Z",stad:"Atlanta",score:[1,1]},
+{id:28,g:"A",home:"Mexico",away:"South Korea",kick:"2026-06-19T01:00:00Z",stad:"Guadalajara",score:[1,0]},
+{id:53,g:"A",home:"Czechia",away:"Mexico",kick:"2026-06-25T01:00:00Z",stad:"Mexico City",score:[0,3]},
+{id:54,g:"A",home:"South Africa",away:"South Korea",kick:"2026-06-25T01:00:00Z",stad:"Monterrey",score:[1,0]},
+{id:3,g:"B",home:"Canada",away:"Bosnia and Herzegovina",kick:"2026-06-12T19:00:00Z",stad:"Toronto",score:[1,1]},
+{id:8,g:"B",home:"Qatar",away:"Switzerland",kick:"2026-06-13T19:00:00Z",stad:"Santa Clara",score:[1,1]},
+{id:26,g:"B",home:"Switzerland",away:"Bosnia and Herzegovina",kick:"2026-06-18T19:00:00Z",stad:"Los Angeles",score:[4,1]},
+{id:27,g:"B",home:"Canada",away:"Qatar",kick:"2026-06-18T22:00:00Z",stad:"Vancouver",score:[6,0]},
+{id:51,g:"B",home:"Switzerland",away:"Canada",kick:"2026-06-24T19:00:00Z",stad:"Vancouver",score:[3,1]},
+{id:52,g:"B",home:"Bosnia and Herzegovina",away:"Qatar",kick:"2026-06-24T19:00:00Z",stad:"Seattle",score:[3,1]},
+{id:5,g:"C",home:"Haiti",away:"Scotland",kick:"2026-06-14T01:00:00Z",stad:"Foxborough",score:[0,1]},
+{id:7,g:"C",home:"Brazil",away:"Morocco",kick:"2026-06-13T22:00:00Z",stad:"East Rutherford",score:[1,1]},
+{id:29,g:"C",home:"Brazil",away:"Haiti",kick:"2026-06-20T01:00:00Z",stad:"Philadelphia",score:[3,0]},
+{id:30,g:"C",home:"Scotland",away:"Morocco",kick:"2026-06-19T22:00:00Z",stad:"Foxborough",score:[0,1]},
+{id:49,g:"C",home:"Scotland",away:"Brazil",kick:"2026-06-24T22:00:00Z",stad:"Miami Gardens",score:[0,3]},
+{id:50,g:"C",home:"Morocco",away:"Haiti",kick:"2026-06-24T22:00:00Z",stad:"Atlanta",score:[4,2]},
+{id:4,g:"D",home:"United States",away:"Paraguay",kick:"2026-06-13T01:00:00Z",stad:"Los Angeles",score:[4,1]},
+{id:6,g:"D",home:"Australia",away:"Türkiye",kick:"2026-06-13T04:00:00Z",stad:"Vancouver",score:[2,0]},
+{id:31,g:"D",home:"Türkiye",away:"Paraguay",kick:"2026-06-20T03:00:00Z",stad:"Santa Clara",score:[0,1]},
+{id:32,g:"D",home:"United States",away:"Australia",kick:"2026-06-19T19:00:00Z",stad:"Seattle",score:[2,0]},
+{id:59,g:"D",home:"Türkiye",away:"United States",kick:"2026-06-26T02:00:00Z",stad:"Los Angeles",score:null},
+{id:60,g:"D",home:"Paraguay",away:"Australia",kick:"2026-06-26T02:00:00Z",stad:"Santa Clara",score:null},
+{id:9,g:"E",home:"Côte d'Ivoire",away:"Ecuador",kick:"2026-06-14T23:00:00Z",stad:"Philadelphia",score:[1,0]},
+{id:10,g:"E",home:"Germany",away:"Curaçao",kick:"2026-06-14T17:00:00Z",stad:"Houston",score:[7,1]},
+{id:33,g:"E",home:"Germany",away:"Côte d'Ivoire",kick:"2026-06-20T20:00:00Z",stad:"Toronto",score:[2,1]},
+{id:34,g:"E",home:"Ecuador",away:"Curaçao",kick:"2026-06-21T00:00:00Z",stad:"Kansas City",score:[0,0]},
+{id:55,g:"E",home:"Curaçao",away:"Côte d'Ivoire",kick:"2026-06-25T20:00:00Z",stad:"Philadelphia",score:null},
+{id:56,g:"E",home:"Ecuador",away:"Germany",kick:"2026-06-25T20:00:00Z",stad:"East Rutherford",score:null},
+{id:11,g:"F",home:"Netherlands",away:"Japan",kick:"2026-06-14T20:00:00Z",stad:"Arlington",score:[2,2]},
+{id:12,g:"F",home:"Sweden",away:"Tunisia",kick:"2026-06-15T02:00:00Z",stad:"Monterrey",score:[5,1]},
+{id:35,g:"F",home:"Netherlands",away:"Sweden",kick:"2026-06-20T17:00:00Z",stad:"Houston",score:[5,1]},
+{id:36,g:"F",home:"Tunisia",away:"Japan",kick:"2026-06-20T04:00:00Z",stad:"Monterrey",score:[0,4]},
+{id:57,g:"F",home:"Japan",away:"Sweden",kick:"2026-06-25T23:00:00Z",stad:"Arlington",score:null},
+{id:58,g:"F",home:"Tunisia",away:"Netherlands",kick:"2026-06-25T23:00:00Z",stad:"Kansas City",score:null},
+{id:16,g:"G",home:"Belgium",away:"Egypt",kick:"2026-06-15T19:00:00Z",stad:"Seattle",score:[1,1]},
+{id:15,g:"G",home:"Iran",away:"New Zealand",kick:"2026-06-16T01:00:00Z",stad:"Los Angeles",score:[2,2]},
+{id:39,g:"G",home:"Belgium",away:"Iran",kick:"2026-06-21T19:00:00Z",stad:"Los Angeles",score:[0,0]},
+{id:40,g:"G",home:"New Zealand",away:"Egypt",kick:"2026-06-22T01:00:00Z",stad:"Vancouver",score:[1,3]},
+{id:63,g:"G",home:"Egypt",away:"Iran",kick:"2026-06-27T03:00:00Z",stad:"Seattle",score:null},
+{id:64,g:"G",home:"New Zealand",away:"Belgium",kick:"2026-06-27T03:00:00Z",stad:"Vancouver",score:null},
+{id:14,g:"H",home:"Spain",away:"Cabo Verde",kick:"2026-06-15T16:00:00Z",stad:"Atlanta",score:[0,0]},
+{id:13,g:"H",home:"Saudi Arabia",away:"Uruguay",kick:"2026-06-15T22:00:00Z",stad:"Miami Gardens",score:[1,1]},
+{id:38,g:"H",home:"Spain",away:"Saudi Arabia",kick:"2026-06-21T16:00:00Z",stad:"Atlanta",score:[4,0]},
+{id:37,g:"H",home:"Uruguay",away:"Cabo Verde",kick:"2026-06-21T22:00:00Z",stad:"Miami Gardens",score:[2,2]},
+{id:66,g:"H",home:"Uruguay",away:"Spain",kick:"2026-06-27T00:00:00Z",stad:"Guadalajara",score:null},
+{id:65,g:"H",home:"Cabo Verde",away:"Saudi Arabia",kick:"2026-06-27T00:00:00Z",stad:"Houston",score:null},
+{id:17,g:"I",home:"France",away:"Senegal",kick:"2026-06-16T19:00:00Z",stad:"East Rutherford",score:[3,1]},
+{id:18,g:"I",home:"Iraq",away:"Norway",kick:"2026-06-16T22:00:00Z",stad:"Foxborough",score:[1,4]},
+{id:42,g:"I",home:"France",away:"Iraq",kick:"2026-06-22T21:00:00Z",stad:"Philadelphia",score:[3,0]},
+{id:41,g:"I",home:"Norway",away:"Senegal",kick:"2026-06-23T00:00:00Z",stad:"East Rutherford",score:[3,2]},
+{id:61,g:"I",home:"Norway",away:"France",kick:"2026-06-26T19:00:00Z",stad:"Foxborough",score:null},
+{id:62,g:"I",home:"Senegal",away:"Iraq",kick:"2026-06-26T19:00:00Z",stad:"Toronto",score:null},
+{id:19,g:"J",home:"Argentina",away:"Algeria",kick:"2026-06-17T01:00:00Z",stad:"Kansas City",score:[3,0]},
+{id:20,g:"J",home:"Austria",away:"Jordan",kick:"2026-06-16T04:00:00Z",stad:"Santa Clara",score:[3,1]},
+{id:43,g:"J",home:"Argentina",away:"Austria",kick:"2026-06-22T17:00:00Z",stad:"Arlington",score:[1,0]},
+{id:44,g:"J",home:"Jordan",away:"Algeria",kick:"2026-06-23T03:00:00Z",stad:"Santa Clara",score:[1,2]},
+{id:70,g:"J",home:"Jordan",away:"Argentina",kick:"2026-06-28T02:00:00Z",stad:"Arlington",score:null},
+{id:69,g:"J",home:"Algeria",away:"Austria",kick:"2026-06-28T02:00:00Z",stad:"Kansas City",score:null},
+{id:23,g:"K",home:"Portugal",away:"DR Congo",kick:"2026-06-17T17:00:00Z",stad:"Houston",score:[1,1]},
+{id:24,g:"K",home:"Uzbekistan",away:"Colombia",kick:"2026-06-18T02:00:00Z",stad:"Mexico City",score:[1,3]},
+{id:47,g:"K",home:"Portugal",away:"Uzbekistan",kick:"2026-06-23T17:00:00Z",stad:"Houston",score:[5,0]},
+{id:48,g:"K",home:"Colombia",away:"DR Congo",kick:"2026-06-24T02:00:00Z",stad:"Guadalajara",score:[1,0]},
+{id:71,g:"K",home:"Colombia",away:"Portugal",kick:"2026-06-27T23:30:00Z",stad:"Miami Gardens",score:null},
+{id:72,g:"K",home:"DR Congo",away:"Uzbekistan",kick:"2026-06-27T23:30:00Z",stad:"Atlanta",score:null},
+{id:22,g:"L",home:"England",away:"Croatia",kick:"2026-06-17T20:00:00Z",stad:"Arlington",score:[4,2]},
+{id:21,g:"L",home:"Ghana",away:"Panama",kick:"2026-06-17T23:00:00Z",stad:"Toronto",score:[1,0]},
+{id:45,g:"L",home:"England",away:"Ghana",kick:"2026-06-23T20:00:00Z",stad:"Foxborough",score:[0,0]},
+{id:46,g:"L",home:"Panama",away:"Croatia",kick:"2026-06-23T23:00:00Z",stad:"Toronto",score:[0,1]},
+{id:67,g:"L",home:"Panama",away:"England",kick:"2026-06-27T21:00:00Z",stad:"East Rutherford",score:null},
+{id:68,g:"L",home:"Croatia",away:"Ghana",kick:"2026-06-27T21:00:00Z",stad:"Philadelphia",score:null},
+];
+
+/* ════ KNOCKOUT STRUCTURE ════ */
+const R32=[
+  {id:73,date:"Jun 28",kt:"2026-06-28T19:00:00Z",stad:"Los Angeles",home:{t:'RU',g:'A'},away:{t:'RU',g:'B'}},
+  {id:74,date:"Jun 28",kt:"2026-06-28T23:00:00Z",stad:"Foxborough",home:{t:'W',g:'E'},away:{t:'3rd',opts:['A','B','C','D','F']}},
+  {id:75,date:"Jun 29",kt:"2026-06-30T01:00:00Z",stad:"Monterrey",home:{t:'W',g:'F'},away:{t:'RU',g:'C'}},
+  {id:76,date:"Jun 29",kt:"2026-06-29T18:00:00Z",stad:"Houston",home:{t:'W',g:'C'},away:{t:'RU',g:'F'}},
+  {id:77,date:"Jun 30",kt:"2026-06-30T21:00:00Z",stad:"East Rutherford",home:{t:'W',g:'I'},away:{t:'3rd',opts:['C','D','F','G','H']}},
+  {id:78,date:"Jun 30",kt:"2026-06-30T17:00:00Z",stad:"Arlington",home:{t:'RU',g:'E'},away:{t:'RU',g:'I'}},
+  {id:79,date:"Jun 30",kt:"2026-07-01T01:00:00Z",stad:"Mexico City",home:{t:'W',g:'A'},away:{t:'3rd',opts:['C','E','F','H','I']}},
+  {id:80,date:"Jul 1",kt:"2026-07-01T16:00:00Z",stad:"Atlanta",home:{t:'W',g:'L'},away:{t:'3rd',opts:['E','H','I','J','K']}},
+  {id:81,date:"Jul 1",kt:"2026-07-01T20:00:00Z",stad:"Santa Clara",home:{t:'W',g:'D'},away:{t:'3rd',opts:['B','E','F','I','J']}},
+  {id:82,date:"Jul 2",kt:"2026-07-02T00:00:00Z",stad:"Seattle",home:{t:'W',g:'G'},away:{t:'3rd',opts:['A','E','H','I','J']}},
+  {id:83,date:"Jul 2",kt:"2026-07-02T20:00:00Z",stad:"Toronto",home:{t:'RU',g:'K'},away:{t:'RU',g:'L'}},
+  {id:84,date:"Jul 3",kt:"2026-07-03T00:00:00Z",stad:"Los Angeles",home:{t:'W',g:'H'},away:{t:'RU',g:'J'}},
+  {id:85,date:"Jul 3",kt:"2026-07-03T19:00:00Z",stad:"Vancouver",home:{t:'W',g:'B'},away:{t:'3rd',opts:['E','F','G','I','J']}},
+  {id:86,date:"Jul 3",kt:"2026-07-03T23:00:00Z",stad:"Miami Gardens",home:{t:'W',g:'J'},away:{t:'RU',g:'H'}},
+  {id:87,date:"Jul 4",kt:"2026-07-04T20:00:00Z",stad:"Kansas City",home:{t:'W',g:'K'},away:{t:'3rd',opts:['D','E','I','J','L']}},
+  {id:88,date:"Jul 4",kt:"2026-07-05T00:00:00Z",stad:"Santa Clara",home:{t:'RU',g:'D'},away:{t:'RU',g:'G'}},
+];
+const R16=[
+  {id:89,m1:74,m2:77,date:"Jul 6",kt:"2026-07-06T20:00:00Z",stad:"Philadelphia"},
+  {id:90,m1:73,m2:75,date:"Jul 6",kt:"2026-07-07T00:00:00Z",stad:"Houston"},
+  {id:91,m1:76,m2:78,date:"Jul 7",kt:"2026-07-07T20:00:00Z",stad:"East Rutherford"},
+  {id:92,m1:79,m2:80,date:"Jul 7",kt:"2026-07-08T00:00:00Z",stad:"Mexico City"},
+  {id:93,m1:81,m2:82,date:"Jul 8",kt:"2026-07-08T20:00:00Z",stad:"Foxborough"},
+  {id:94,m1:83,m2:84,date:"Jul 8",kt:"2026-07-09T00:00:00Z",stad:"Los Angeles"},
+  {id:95,m1:85,m2:86,date:"Jul 9",kt:"2026-07-09T20:00:00Z",stad:"Vancouver"},
+  {id:96,m1:87,m2:88,date:"Jul 9",kt:"2026-07-10T00:00:00Z",stad:"Kansas City"},
+];
+const QF=[
+  {id:97,m1:89,m2:90,date:"Jul 10",kt:"2026-07-10T21:00:00Z",stad:"Foxborough"},
+  {id:98,m1:91,m2:92,date:"Jul 11",kt:"2026-07-11T21:00:00Z",stad:"Los Angeles"},
+  {id:99,m1:93,m2:94,date:"Jul 11",kt:"2026-07-11T17:00:00Z",stad:"Miami Gardens"},
+  {id:100,m1:95,m2:96,date:"Jul 12",kt:"2026-07-12T17:00:00Z",stad:"Kansas City"},
+];
+const SF=[
+  {id:101,m1:97,m2:98,date:"Jul 14",kt:"2026-07-14T23:00:00Z",stad:"Arlington"},
+  {id:102,m1:99,m2:100,date:"Jul 15",kt:"2026-07-15T23:00:00Z",stad:"Atlanta"},
+];
+const FN={id:104,m1:101,m2:102,date:"Jul 19",kt:"2026-07-19T19:00:00Z",stad:"East Rutherford"};
+const KO=[...R32,...R16,...QF,...SF,FN];
+const GL=['A','B','C','D','E','F','G','H','I','J','K','L'];
+/* ════ STATE ════
+   uScores: {matchId:[h,a]}  — user hypothetical group scores
+   mOrder:  {letter:[names]} — user manual group reorder
+   advances:{matchId:team}   — user bracket picks (who advances FROM this KO match)
+   Reset  = wipe all three, back to source of truth
+   Refresh= pull latest real results into M[], then wipe all three
+*/
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let uScores=ls('gsi-sc')||{}; uScores=Object.fromEntries(Object.entries(uScores).map(([k,v])=>[+k,v]));
+let mOrder=ls('gsi-ord')||{};
+let advances=ls('gsi-adv')||{}; advances=Object.fromEntries(Object.entries(advances).map(([k,v])=>[+k,v]));
+let sFilter='All',sQuery='',curV='groups',popMatchId=null;
+
+const mById=id=>M.find(m=>m.id===id);
+function eff(m){ if(uScores[m.id]&&uScores[m.id][0]!=null&&uScores[m.id][1]!=null)return{s:uScores[m.id],hypo:true}; if(m.score)return{s:m.score,hypo:false}; return{s:null,hypo:false}; }
+const TZ='America/Chicago';
+const tzAbbr=()=>{try{return new Intl.DateTimeFormat('en-US',{timeZoneName:'short',timeZone:TZ}).formatToParts(new Date()).find(p=>p.type==='timeZoneName').value}catch{return'CT'}};
+const fmtTime=(iso,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz||TZ}).format(new Date(iso));
+const fmtDay=iso=>new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:TZ}).format(new Date(iso));
+const dayKey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(iso));
+const nowKey=()=>dayKey(new Date().toISOString());
+
+/* ════ GROUP COMPUTATION — FIFA 2026 Article 13 tiebreakers ════
+   Order: (1) points (2) H2H points among tied (3) H2H GD (4) H2H GF
+          (5) overall GD (6) overall GF (7) name (proxy for fair-play/ranking).
+   3+-way ties use a mini-table from matches between the tied teams only,
+   recomputed each time a team separates out. */
+function calcGrp(letter){
+  const ms=M.filter(m=>m.g===letter);
+  const T={};
+  ms.forEach(m=>{[m.home,m.away].forEach(n=>{if(!T[n])T[n]={n,pts:0,p:0,w:0,d:0,l:0,gf:0,ga:0}})});
+  ms.forEach(m=>{const{s}=eff(m);if(!s)return;const[h,a]=s,H=T[m.home],A=T[m.away];
+    H.p++;A.p++;H.gf+=h;H.ga+=a;A.gf+=a;A.ga+=h;
+    if(h>a){H.w++;A.l++;H.pts+=3}else if(h<a){A.w++;H.l++;A.pts+=3}else{H.d++;A.d++;H.pts++;A.pts++}});
+  const teams=Object.values(T);
+
+  function mini(names){
+    const mt={}; names.forEach(n=>mt[n]={pts:0,gd:0,gf:0});
+    ms.forEach(m=>{const{s}=eff(m);if(!s)return;
+      if(names.includes(m.home)&&names.includes(m.away)){
+        const[h,a]=s;
+        mt[m.home].gf+=h;mt[m.away].gf+=a;mt[m.home].gd+=h-a;mt[m.away].gd+=a-h;
+        if(h>a)mt[m.home].pts+=3;else if(h<a)mt[m.away].pts+=3;else{mt[m.home].pts++;mt[m.away].pts++;}
+      }});
+    return mt;
+  }
+  function overallCmp(a,b){
+    const agd=a.gf-a.ga,bgd=b.gf-b.ga;
+    if(bgd!==agd)return bgd-agd;
+    if(b.gf!==a.gf)return b.gf-a.gf;
+    return a.n.localeCompare(b.n);
+  }
+  function rankTied(group){
+    if(group.length===1)return group;
+    const names=group.map(t=>t.n);
+    const mt=mini(names);
+    const sorted=[...group].sort((a,b)=>{
+      if(mt[b.n].pts!==mt[a.n].pts)return mt[b.n].pts-mt[a.n].pts;
+      if(mt[b.n].gd!==mt[a.n].gd)return mt[b.n].gd-mt[a.n].gd;
+      if(mt[b.n].gf!==mt[a.n].gf)return mt[b.n].gf-mt[a.n].gf;
+      return 0;
+    });
+    const out=[];let i=0;
+    while(i<sorted.length){
+      let j=i+1;
+      while(j<sorted.length &&
+            mt[sorted[j].n].pts===mt[sorted[i].n].pts &&
+            mt[sorted[j].n].gd===mt[sorted[i].n].gd &&
+            mt[sorted[j].n].gf===mt[sorted[i].n].gf) j++;
+      const block=sorted.slice(i,j);
+      if(block.length>1 && block.length<group.length){
+        out.push(...rankTied(block));            // partial separation → recurse
+      } else if(block.length>1){
+        out.push(...[...block].sort(overallCmp)); // H2H couldn't split → overall
+      } else {
+        out.push(block[0]);
+      }
+      i=j;
+    }
+    return out;
+  }
+
+  const byPts=[...teams].sort((a,b)=>b.pts-a.pts);
+  const result=[];let i=0;
+  while(i<byPts.length){
+    let j=i+1; while(j<byPts.length&&byPts[j].pts===byPts[i].pts)j++;
+    result.push(...rankTied(byPts.slice(i,j)));
+    i=j;
+  }
+  const ord=mOrder[letter];
+  if(ord&&ord.length===result.length){const map={};result.forEach(t=>map[t.n]=t);if(ord.every(n=>map[n]))return ord.map(n=>map[n]);}
+  return result;
+}
+const getGrps=()=>{const g={};GL.forEach(l=>g[l]=calcGrp(l));return g;};
+const grpComplete=l=>M.filter(m=>m.g===l).every(m=>eff(m).s);
+const grpHypo=l=>M.filter(m=>m.g===l).some(m=>!m.score&&uScores[m.id]&&uScores[m.id][0]!=null)||!!mOrder[l];
+
+/* ════ 3RD PLACE ════ */
+function thirds(grps){
+  return GL.map(l=>{const t=grps[l][2];return t?{...t,g:l,gd:t.gf-t.ga}:null}).filter(Boolean)
+    .sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.n.localeCompare(b.n));
+}
+const qualThirds=grps=>thirds(grps).slice(0,8);
+
+/* Assign the 8 qualifying thirds to the 8 R32 "3rd" slots, one-to-one.
+   FIFA uses a fixed lookup keyed on which group-letters qualify; we approximate
+   with a stable greedy assignment that guarantees no team fills two slots:
+   process slots in fixed match order, and for each, take the best-ranked
+   still-unassigned qualifying third whose group is allowed. Falls back to any
+   unassigned qualifying third if its preferred group isn't available. */
+function assignThirds(grps,q3){
+  const slots=R32.filter(m=>m.away&&m.away.t==='3rd').map(m=>({id:m.id,opts:m.away.opts}));
+  const pool=q3.map(t=>({g:t.g,n:t.n})); // ranked best-first
+  const used=new Set(); const out={}; // matchId -> teamName
+  // first pass: honor opts
+  slots.forEach(s=>{
+    const pick=pool.find(p=>!used.has(p.g)&&s.opts.includes(p.g));
+    if(pick){out[s.id]=pick.n;used.add(pick.g);}
+  });
+  // second pass: any leftover slot gets any unused qualifying third
+  slots.forEach(s=>{
+    if(out[s.id])return;
+    const pick=pool.find(p=>!used.has(p.g));
+    if(pick){out[s.id]=pick.n;used.add(pick.g);}
+  });
+  return out;
+}
+
+/* ════ SETTLED (mathematically locked) — subtle lock dot only, never holes ════ */
+function grpLockedPos(letter){
+  const ms=M.filter(m=>m.g===letter);
+  const rem=ms.filter(m=>!eff(m).s);
+  if(rem.length===0)return [true,true,true,true];
+  return [false,false,false,false];
+}
+
+/* ════ BRACKET SLOT RESOLUTION ════ */
+function slotTeam(slot,grps,q3,thirdMap){
+  if(slot.t==='W')return grps[slot.g][0]?.n;
+  if(slot.t==='RU')return grps[slot.g][1]?.n;
+  if(slot.t==='3rd')return thirdMap?thirdMap[slot._mid]||null:null;
+  return null;
+}
+function slotProv(slot,grps,q3,thirdMap){
+  if(slot.t==='W')return slot.g+'1';
+  if(slot.t==='RU')return slot.g+'2';
+  if(slot.t==='3rd'){const t=thirdMap&&thirdMap[slot._mid];if(t){const q=q3.find(x=>x.n===t);return q?'3'+q.g:'3rd';}return '3rd';}
+  return '';
+}
+
+/* winner of a KO match: user pick (advances) wins; else if real KO result exists use it; else null (undecided) */
+const koById=id=>KO.find(m=>m.id===id);
+function realKOWinner(id){ // placeholder for future: real KO results would live here
+  return null;
+}
+function koTeams(id,grps,q3,thirdMap){
+  const m=koById(id);
+  if(m.home&&m.home.t!==undefined){ // R32 — slot based
+    // tag 3rd slots with their match id so the assignment map can be looked up
+    if(m.home.t==='3rd')m.home._mid=id;
+    if(m.away.t==='3rd')m.away._mid=id;
+    return {home:slotTeam(m.home,grps,q3,thirdMap),away:slotTeam(m.away,grps,q3,thirdMap),
+            homeProv:slotProv(m.home,grps,q3,thirdMap),awayProv:slotProv(m.away,grps,q3,thirdMap),
+            homeSlot:m.home,awaySlot:m.away};
+  }
+  return {home:matchWinner(m.m1,grps,q3),away:matchWinner(m.m2,grps,q3),
+          homeProv:'W'+m.m1,awayProv:'W'+m.m2,feed1:m.m1,feed2:m.m2};
+}
+function matchWinner(id,grps,q3){
+  if(advances[id])return advances[id]; // user pick
+  const rw=realKOWinner(id); if(rw)return rw;
+  return null; // undecided
+}
+function isKOlocked(id){ return realKOWinner(id)!=null; }
+
+/* ════ RENDER: GROUPS ════ */
+let dragG=null,dragI=null,ghost=null;
+function renderGroups(){
+  const grps=getGrps(), q3=qualThirds(grps), q3set=new Set(q3.map(t=>t.n));
+  const elimSet=new Set();
+  GL.forEach(l=>{ if(grpComplete(l)){const g=grps[l];/*3rd & 4th not auto-elim; handled by q3*/} });
+  const col=document.getElementById('gcol'); col.innerHTML='';
+  GL.forEach(letter=>{
+    const g=grps[letter], ms=M.filter(m=>m.g===letter);
+    const done=grpComplete(letter), hypo=grpHypo(letter);
+    const locked=grpLockedPos(letter);
+    const next=ms.filter(m=>!eff(m).s).sort((a,b)=>new Date(a.kick)-new Date(b.kick))[0];
+    const card=document.createElement('div'); card.className='gc';
+    const accent=GCOL[letter];
+    let when=''; if(!done&&next){const d=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:TZ}).format(new Date(next.kick));when=`<span class="gc-when">· next ${d} ${tzAbbr()}</span>`;}
+    const tag=done?`<span class="gc-tag final">Final</span>`:(ms.some(m=>!eff(m).s&&dayKey(m.kick)===nowKey())?`<span class="gc-tag">Today</span>`:'');
+    const clr=hypo?`<button class="gc-clear" data-clr="${letter}"><svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>what-if</button>`:'';
+    let h=`<div class="gc-hdr" style="background:${accent}"><span class="gc-dot"></span><span class="gc-letter">${letter}</span>${when}<div class="gc-right">${clr}${tag}</div></div>`;
+    g.forEach((t,i)=>{
+      const gd=t.gf-t.ga, qcls=['q1','q2','q3','q4'][i];
+      let chip='';
+      if(done){ if(i<2)chip=`<span class="qchip in">IN</span>`; else if(i===2)chip=q3set.has(t.n)?`<span class="qchip in">IN</span>`:`<span class="qchip out">OUT</span>`; else chip=`<span class="qchip out">OUT</span>`; }
+      else if(i===2){ chip=q3set.has(t.n)?`<span class="qchip maybe">3rd · in</span>`:`<span class="qchip maybe">3rd · out</span>`; }
+      // hypo note: any unplayed match for this team with a user score
+      const note=ms.filter(m=>!m.score&&uScores[m.id]&&uScores[m.id][0]!=null&&(m.home===t.n||m.away===t.n))
+        .map(m=>{const[a,b]=uScores[m.id];const opp=m.home===t.n?m.away:m.home;const me=m.home===t.n?a:b;const ot=m.home===t.n?b:a;return `${me}–${ot} v ${sh(opp)}`;}).join(', ');
+      const lockDot = (done||locked[i])?'':'';
+      h+=`<div class="trow${note?' has-note':''}" data-g="${letter}" data-i="${i}" data-team="${t.n}" draggable="true">
+        <div class="tbar ${qcls}"></div>
+        <div class="tpos">${i+1}</div>
+        <div class="tflag">${fl(t.n)}</div>
+        <div class="tname">${sh(t.n)}${chip}</div>
+        <div class="tpts">${t.pts}</div>
+        <div class="tgd">${gd>0?'+':''}${gd}</div>
+        ${note?`<div class="tnote">what-if: ${note}</div>`:''}
+      </div>`;
+    });
+    // MD3 fixtures readout
+    const md3=ms.filter(m=>!m.score).sort((a,b)=>new Date(a.kick)-new Date(b.kick));
+    if(md3.length){
+      h+=`<div class="gc-fixtures">`;
+      md3.forEach(m=>{const{s,hypo}=eff(m);
+        const sc=s?`<span class="sc ${hypo?'hypo':''}">${s[0]}–${s[1]}</span>`:`<span class="sc pending">tap to predict</span>`;
+        h+=`<div class="fxt" data-match="${m.id}"><span>${fl(m.home)} ${sh(m.home)}</span><span class="vs">v</span><span>${sh(m.away)} ${fl(m.away)}</span>${sc}</div>`;});
+      h+=`</div>`;
+    }
+    card.innerHTML=h; col.appendChild(card);
+  });
+  // 3rd place table
+  const t3=thirds(grps); const t3el=document.getElementById('t3list');
+  t3el.innerHTML=t3.map((t,i)=>{
+    const cut=i===8?`<div class="t3cut"><span>cutoff</span></div>`:'';
+    return `${cut}<div class="t3r"><div class="t3rank">${i+1}</div><div class="t3flag">${fl(t.n)}</div><div class="t3name">${sh(t.n)}</div><div class="t3grp">${t.g}</div><div class="t3pts">${t.pts}p</div></div>`;
+  }).join('');
+  // hypo banner
+  const anyHypo=Object.keys(uScores).some(id=>{const m=mById(+id);return m&&!m.score&&uScores[id]&&uScores[id][0]!=null})||Object.keys(mOrder).length>0;
+  document.getElementById('hypoBarG').classList.toggle('show',anyHypo);
+  document.getElementById('hypoBarGtext').textContent="You're viewing a what-if scenario";
+  bindGroupEvents();
+}
+
+function bindGroupEvents(){
+  document.querySelectorAll('.gc-clear').forEach(b=>b.onclick=e=>{e.stopPropagation();const l=b.dataset.clr;
+    M.filter(m=>m.g===l).forEach(m=>{if(!m.score)delete uScores[m.id]});delete mOrder[l];
+    ss('gsi-sc',uScores);ss('gsi-ord',mOrder);renderGroups();renderBracketIfActive();toast(`Group ${l} what-ifs cleared`);});
+  document.querySelectorAll('.fxt[data-match]').forEach(f=>f.onclick=()=>openPop(+f.dataset.match));
+  document.querySelectorAll('.trow').forEach(r=>{
+    r.addEventListener('dblclick',()=>{const team=r.dataset.team;const g=r.dataset.g;
+      const m=M.filter(x=>x.g===g&&!x.score&&(x.home===team||x.away===team)).sort((a,b)=>new Date(a.kick)-new Date(b.kick))[0];
+      if(m)openPop(m.id);else toast(`${sh(team)} has no upcoming match`);});
+    let lastTap=0; r.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<300){e.preventDefault();const team=r.dataset.team,g=r.dataset.g;const m=M.filter(x=>x.g===g&&!x.score&&(x.home===team||x.away===team)).sort((a,b)=>new Date(a.kick)-new Date(b.kick))[0];if(m)openPop(m.id);}lastTap=now;});
+    r.addEventListener('dragstart',e=>{dragG=r.dataset.g;dragI=+r.dataset.i;r.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    r.addEventListener('dragend',()=>{r.classList.remove('dragging');document.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));});
+    r.addEventListener('dragover',e=>{e.preventDefault();if(r.dataset.g!==dragG)return;document.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));r.classList.add('drag-over');});
+    r.addEventListener('drop',e=>{e.preventDefault();if(r.dataset.g!==dragG)return;const ti=+r.dataset.i;if(ti===dragI)return;doReorder(dragG,dragI,ti);});
+    r.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];const el=document.elementFromPoint(t.clientX,t.clientY)?.closest?.('.trow');document.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));if(el&&el.dataset.g===dragG&&dragG!=null)el.classList.add('drag-over');},{passive:false});
+  });
+}
+function doReorder(g,from,to){const names=calcGrp(g).map(t=>t.n);const[mv]=names.splice(from,1);names.splice(to,0,mv);mOrder[g]=names;ss('gsi-ord',mOrder);renderGroups();renderBracketIfActive();}
+
+/* ════ SCORE POPUP ════ */
+function openPop(matchId){
+  const m=mById(matchId);if(!m)return;popMatchId=matchId;
+  const{s,hypo}=eff(m);
+  document.getElementById('popTitle').textContent=`Group ${m.g} · Matchday 3`;
+  const v=VEN[m.stad];
+  document.getElementById('popSub').textContent=`${fmtDay(m.kick)} · ${fmtTime(m.kick)} ${tzAbbr()}`;
+  document.getElementById('popHF').textContent=fl(m.home);
+  document.getElementById('popAF').textContent=fl(m.away);
+  document.getElementById('popHN').textContent=sh(m.home);
+  document.getElementById('popAN').textContent=sh(m.away);
+  const hs=document.getElementById('popHS'),as=document.getElementById('popAS');
+  hs.value=s?s[0]:'';as.value=s?s[1]:'';
+  hs.classList.toggle('filled',!!s);as.classList.toggle('filled',!!s);
+  document.getElementById('popNote').textContent=m.score?'This game is final. Editing here is just a what-if.':'Type a score to see how it changes the group.';
+  document.getElementById('popClr').style.display=(uScores[matchId])?'block':'none';
+  document.getElementById('popOverlay').classList.add('open');
+  setTimeout(()=>hs.focus(),100);
+}
+function closePop(){document.getElementById('popOverlay').classList.remove('open');popMatchId=null;}
+document.getElementById('popX').onclick=closePop;
+document.getElementById('popOverlay').onclick=e=>{if(e.target.id==='popOverlay')closePop();};
+['popHS','popAS'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('input',()=>el.classList.toggle('filled',el.value!==''));});
+document.getElementById('popSave').onclick=()=>{
+  const h=document.getElementById('popHS').value,a=document.getElementById('popAS').value;
+  if(h===''||a===''){toast('Enter both scores');return;}
+  uScores[popMatchId]=[+h,+a];ss('gsi-sc',uScores);
+  const m=mById(popMatchId);if(m)delete mOrder[m.g];ss('gsi-ord',mOrder);
+  closePop();renderGroups();renderBracketIfActive();toast('What-if saved');
+};
+document.getElementById('popClr').onclick=()=>{delete uScores[popMatchId];ss('gsi-sc',uScores);closePop();renderGroups();renderBracketIfActive();toast('What-if cleared');};
+
+/* ════ RENDER: BRACKET (flex tree) ════ */
+function renderBracketIfActive(){if(curV==='bracket')renderBracket();}
+function teamRow(team,prov,opts,matchId,side,grps,q3){
+  const locked=isKOlocked(matchId);
+  const picked=advances[matchId]===team&&team;
+  const isTBD=!team;
+  let pool='';
+  if(isTBD&&opts){pool=`<div class="bm-pool">${opts.map(o=>`<span class="bm-pip${q3.find(t=>t.g===o)?' hot':''}">${o}</span>`).join('')}</div>`;}
+  const cls=picked?' advanced':(locked&&realKOWinner(matchId)===team?' winner-locked':'');
+  const provCls=(prov&&prov.length<=3&&grpComplete(prov[0]))?'bprov lock':'bprov';
+  const row=`<div class="bm-team${cls}" data-match="${matchId}" data-side="${side}" data-team="${team||''}">
+    <span class="bf">${isTBD?'':fl(team)}</span>
+    <span class="bn${isTBD?' tbd':''}">${isTBD?(prov&&prov[0]==='W'?'Winner '+prov.slice(1):'3rd place'):sh(team)}</span>
+    ${prov&&!isTBD?`<span class="${provCls}">${prov}</span>`:''}
+    <span class="badv"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>${pool}`;
+  return row;
+}
+function bracketMatchCard(id,grps,q3,isFinal,thirdMap){
+  const m=koById(id), info=koTeams(id,grps,q3,thirdMap);
+  const v=VEN[m.stad]; const hd=`${m.date} · ${fmtTime(m.kt)} ${tzAbbr()} · ${v?v.tour:m.stad}`;
+  let homeRow,awayRow;
+  if(info.homeSlot!==undefined){
+    homeRow=teamRow(info.home,info.homeProv,info.homeSlot.opts,id,'home',grps,q3);
+    awayRow=teamRow(info.away,info.awayProv,info.awaySlot.opts,id,'away',grps,q3);
+  }else{
+    homeRow=teamRow(info.home,info.home?null:'W'+info.feed1,null,id,'home',grps,q3);
+    awayRow=teamRow(info.away,info.away?null:'W'+info.feed2,null,id,'away',grps,q3);
+  }
+  return `<div class="bm${isFinal?' final-m':''}"><div class="bm-hd">${hd}</div>${homeRow}<div class="bm-div"></div>${awayRow}</div>`;
+}
+function renderBracket(){
+  const grps=getGrps(),q3=qualThirds(grps);
+  R32.forEach(m=>{if(m.home&&m.home.t==='3rd')m.home._mid=m.id;if(m.away&&m.away.t==='3rd')m.away._mid=m.id;});
+  const thirdMap=assignThirds(grps,q3);
+  const cv=document.getElementById('bcanvas');cv.innerHTML='';
+  const lR32=[74,77,73,75,76,78,79,80], rR32=[81,82,83,84,85,86,87,88];
+  const lR16=[89,90,91,92], rR16=[93,94,95,96];
+  const lQF=[97,98], rQF=[99,100];
+  function col(ids,label,isFinal){
+    const c=document.createElement('div');c.className='bcol';
+    c.innerHTML=`<div class="bcol-lbl">${label}</div>`+ids.map(id=>`<div class="bpair">${bracketMatchCard(id,grps,q3,isFinal,thirdMap)}</div>`).join('');
+    return c;
+  }
+  function conn(n){const c=document.createElement('div');c.className='bconn';
+    let svg='<svg preserveAspectRatio="none" viewBox="0 0 22 100">';
+    for(let i=0;i<n;i++){const unit=100/n,y1=unit*i+unit*0.25,y2=unit*i+unit*0.75,ym=unit*i+unit*0.5;
+      svg+=`<path d="M0 ${y1} H11 V${ym} H22 M0 ${y2} H11 V${ym}" stroke="#cdd6e0" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>`;}
+    svg+='</svg>';c.innerHTML=svg;return c;}
+  function connR(n){const c=document.createElement('div');c.className='bconn';
+    let svg='<svg preserveAspectRatio="none" viewBox="0 0 22 100">';
+    for(let i=0;i<n;i++){const unit=100/n,y1=unit*i+unit*0.25,y2=unit*i+unit*0.75,ym=unit*i+unit*0.5;
+      svg+=`<path d="M22 ${y1} H11 V${ym} H0 M22 ${y2} H11 V${ym}" stroke="#cdd6e0" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>`;}
+    svg+='</svg>';c.innerHTML=svg;return c;}
+  function spacer(){const s=document.createElement('div');s.className='bspace';return s;}
+  cv.appendChild(col(lR32,'Round of 32'));
+  cv.appendChild(conn(4));
+  cv.appendChild(col(lR16,'Round of 16'));
+  cv.appendChild(conn(2));
+  cv.appendChild(col(lQF,'Quarter-finals'));
+  cv.appendChild(conn(1));
+  cv.appendChild(col([101],'Semi-final'));
+  cv.appendChild(spacer());
+  cv.appendChild(col([104],'Final',true));
+  cv.appendChild(spacer());
+  cv.appendChild(col([102],'Semi-final'));
+  cv.appendChild(connR(1));
+  cv.appendChild(col(rQF,'Quarter-finals'));
+  cv.appendChild(connR(2));
+  cv.appendChild(col(rR16,'Round of 16'));
+  cv.appendChild(connR(4));
+  cv.appendChild(col(rR32,'Round of 32'));
+  bindBracketEvents(grps,q3);
+  const anyAdv=Object.keys(advances).length>0;
+  document.getElementById('hypoBarB').classList.toggle('show',anyAdv);
+}
+function bindBracketEvents(grps,q3){
+  document.querySelectorAll('.bm-team').forEach(el=>{
+    el.onclick=()=>{const id=+el.dataset.match,team=el.dataset.team;if(!team)return;
+      if(isKOlocked(id)){toast('This result is final');return;}
+      if(advances[id]===team){delete advances[id];clearDownstream(id);}else{advances[id]=team;}
+      ss('gsi-adv',advances);renderBracket();};
+  });
+}
+// when un-picking, clear any later-round picks that depended on this team
+function clearDownstream(matchId){
+  const feeds=id=>{const m=KO.find(k=>k.m1===id||k.m2===id);return m?m.id:null;};
+  let cur=matchId,nx;
+  while((nx=feeds(cur))!=null){ // if the advanced team in nx is no longer valid, clear
+    const m=koById(nx);const w1=advances[m.m1],w2=advances[m.m2];
+    if(advances[nx]&&advances[nx]!==w1&&advances[nx]!==w2){delete advances[nx];}
+    cur=nx;
+  }
+  ss('gsi-adv',advances);
+}
+
+/* ════ RENDER: SCHEDULE ════ */
+function buildChips(){
+  const el=document.getElementById('chips');
+  const opts=['All',...GL];
+  el.innerHTML=opts.map(o=>{const dot=o!=='All'?`<span class="cdot" style="background:${GCOL[o]}"></span>`:'';return `<button class="chip${sFilter===o?' active':''}" data-c="${o}">${dot}${o==='All'?'All':'Grp '+o}</button>`;}).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{sFilter=c.dataset.c;buildChips();renderSchedule();});
+}
+function renderSchedule(){
+  const list=document.getElementById('slist');const q=sQuery.toLowerCase();const tk=nowKey();
+  const items=M.filter(m=>{if(sFilter!=='All'&&m.g!==sFilter)return false;
+    const v=VEN[m.stad]||{};
+    if(q&&!`${m.home} ${m.away} ${m.g} ${v.tour||''} ${v.real||''} ${v.loc||''}`.toLowerCase().includes(q))return false;return true;})
+    .sort((a,b)=>new Date(a.kick)-new Date(b.kick));
+  if(!items.length){list.innerHTML='<div style="text-align:center;color:var(--dim);padding:40px;font-size:13px">No matches.</div>';return;}
+  let h='',cur='';
+  items.forEach(m=>{const dk=dayKey(m.kick);
+    if(dk!==cur){cur=dk;h+=`<div class="dhd" data-day="${dk}"><h3>${fmtDay(m.kick)}</h3>${dk===tk?'<span class="today">Today</span>':''}</div>`;}
+    const{s,hypo}=eff(m);const v=VEN[m.stad]||{tour:m.stad,real:'',loc:''};
+    const vtz=v.tz||TZ;const showVt=vtz!==TZ;
+    const sc=s?`<div class="mc-score${hypo?' edited':''}">${s[0]}–${s[1]}</div>`:`<div class="mc-score pending">predict</div>`;
+    h+=`<div class="mc${hypo?' edited':''}" data-match="${m.id}">
+      <div class="mc-main">
+        <div class="mc-stripe" style="background:${GCOL[m.g]}"></div>
+        <div class="mc-time"><div class="lt">${fmtTime(m.kick)}</div><div class="lz">${tzAbbr()}</div>${showVt?`<div class="vt">${fmtTime(m.kick,vtz)} local</div>`:''}</div>
+        <div class="mc-fix">
+          <div class="tm"><span class="tf">${fl(m.home)}</span><span class="tmn">${m.home}</span></div>
+          <div class="tm"><span class="tf">${fl(m.away)}</span><span class="tmn">${m.away}</span></div>
+          <div class="vn"><b>${v.tour}</b>${v.real?` (${v.real})`:''}<br>${v.loc}</div>
+        </div>
+        <div class="mc-r"><span class="mc-grp" style="background:${GCOL[m.g]}">${m.g}</span>${sc}</div>
+      </div>
+    </div>`;
+  });
+  list.innerHTML=h;
+  document.querySelectorAll('.mc[data-match]').forEach(c=>c.onclick=()=>openPop(+c.dataset.match));
+  const today=list.querySelector(`[data-day="${tk}"]`);if(today&&today.scrollIntoView)setTimeout(()=>today.scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+
+/* ════ REFRESH / RESET ════ */
+async function doRefresh(){
+  const rov=document.getElementById('rov'),f=document.getElementById('rovF'),st=document.getElementById('rovSt');
+  rov.classList.add('open');const P=(v,t)=>{f.style.width=v+'%';st.textContent=t;};P(12,'Connecting…');
+  document.getElementById('refreshBtn').classList.add('spin');
+  try{
+    P(30,'Asking for latest scores…');
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:2000,tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:`Search the web for FIFA World Cup 2026 group stage final scores. Today is ${new Date().toDateString()}. Reply with ONLY a JSON array, no prose. Each element {"id":<matchId>,"score":[home,away]} for FINISHED matches only. Match IDs: 53=Czechia v Mexico,54=South Africa v South Korea,55=Curaçao v Côte d'Ivoire,56=Ecuador v Germany,57=Japan v Sweden,58=Tunisia v Netherlands,59=Türkiye v United States,60=Paraguay v Australia,61=Norway v France,62=Senegal v Iraq,63=Egypt v Iran,64=New Zealand v Belgium,65=Cabo Verde v Saudi Arabia,66=Uruguay v Spain,67=Panama v England,68=Croatia v Ghana,69=Algeria v Austria,70=Jordan v Argentina,71=Colombia v Portugal,72=DR Congo v Uzbekistan. Only include matches that have a final score.`}]})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    P(65,'Reading results…');const data=await res.json();
+    let txt='';(data.content||[]).forEach(b=>{if(b.type==='text')txt+=b.text+'\n';if(b.type==='tool_result'&&Array.isArray(b.content))b.content.forEach(c=>{if(c.text)txt+=c.text+'\n';});});
+    let s=-1,e=-1,d=0;for(let i=0;i<txt.length;i++){if(txt[i]==='['){if(s<0)s=i;d++;}else if(txt[i]===']'){d--;if(d===0&&s>=0){e=i;break;}}}
+    if(s<0||e<0)throw new Error('No data found');
+    const arr=JSON.parse(txt.slice(s,e+1));let n=0;
+    arr.forEach(o=>{const m=mById(+o.id);if(!m||!Array.isArray(o.score)||o.score.length!==2)return;const h=+o.score[0],a=+o.score[1];if(isNaN(h)||isNaN(a))return;if(!m.score||m.score[0]!==h||m.score[1]!==a){m.score=[h,a];n++;}});
+    P(100,n?`${n} new result${n>1?'s':''}`:'Already up to date');
+    // Refresh = new source of truth + clear all hypotheticals
+    uScores={};mOrder={};advances={};ss('gsi-sc',{});ss('gsi-ord',{});ss('gsi-adv',{});
+    setTimeout(()=>{rov.classList.remove('open');document.getElementById('refreshBtn').classList.remove('spin');renderAll();toast(n?`Updated · ${n} new result${n>1?'s':''} · what-ifs cleared`:'Up to date · what-ifs cleared');},800);
+  }catch(err){
+    document.getElementById('refreshBtn').classList.remove('spin');
+    P(100,'Could not reach the web');
+    setTimeout(()=>{rov.classList.remove('open');toast('Refresh needs the deployed (https) site to work');},1400);
+  }
+}
+function doReset(){
+  uScores={};mOrder={};advances={};ss('gsi-sc',{});ss('gsi-ord',{});ss('gsi-adv',{});
+  renderAll();toast('Reset — back to latest results');
+}
+
+/* ════ NAV / TOAST / BOOT ════ */
+function renderAll(){renderGroups();if(curV==='bracket')renderBracket();if(curV==='schedule'){buildChips();renderSchedule();}}
+function showView(v){curV=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('[data-v]').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll(`[data-v="${v}"]`).forEach(x=>x.classList.add('active'));
+  if(v==='bracket')renderBracket();
+  if(v==='schedule'){buildChips();renderSchedule();}
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+document.getElementById('refreshBtn').onclick=doRefresh;
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Clear all your what-ifs and bracket picks across the whole app?'))doReset();};
+document.getElementById('hypoBarGclr').onclick=doReset;
+document.getElementById('hypoBarBclr').onclick=()=>{advances={};ss('gsi-adv',{});renderBracket();toast('Bracket picks cleared');};
+document.getElementById('srch').oninput=e=>{sQuery=e.target.value;renderSchedule();};
+document.getElementById('srchX').onclick=()=>{sQuery='';document.getElementById('srch').value='';renderSchedule();};
+let toastT;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+// swipe between tabs
+let swX=null,swY=null;const cont=document.querySelector('.content');
+cont.addEventListener('touchstart',e=>{swX=e.touches[0].clientX;swY=e.touches[0].clientY;},{passive:true});
+cont.addEventListener('touchend',e=>{if(swX==null)return;const dx=e.changedTouches[0].clientX-swX,dy=e.changedTouches[0].clientY-swY;swX=null;if(Math.abs(dx)<60||Math.abs(dy)>40)return;const order=['schedule','groups','bracket'],i=order.indexOf(curV);if(dx<0&&i<2)showView(order[i+1]);else if(dx>0&&i>0)showView(order[i-1]);});
+// clock-independent boot
+renderGroups();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+</script>
+</body>
+</html>
